@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Login</title>
+    <style>
+        :root {
+            --bg-1: #0f172a;
+            --bg-2: #111827;
+            --card: rgba(17, 24, 39, 0.84);
+            --card-border: rgba(148, 163, 184, 0.18);
+            --text: #e5e7eb;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-2: #2563eb;
+            --error-bg: rgba(248, 113, 113, 0.12);
+            --error-border: rgba(248, 113, 113, 0.35);
+            --error-text: #fecaca;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(37, 99, 235, 0.18), transparent 32%),
+                linear-gradient(135deg, var(--bg-1), var(--bg-2));
+            display: grid;
+            place-items: center;
+            padding: 24px;
+        }
+
+        .container {
+            width: min(460px, 100%);
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(14px);
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.12);
+            color: #bae6fd;
+            font-size: 0.82rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        h2 {
+            margin: 0 0 10px;
+            font-size: 2rem;
+            line-height: 1.1;
+        }
+
+        .subtitle {
+            margin: 0 0 24px;
+            color: var(--muted);
+            line-height: 1.6;
+            font-size: 0.96rem;
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.92rem;
+            color: var(--muted);
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            background: rgba(15, 23, 42, 0.75);
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        input::placeholder {
+            color: #64748b;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.16);
+            transform: translateY(-1px);
+        }
+
+        .captcha-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            border-radius: 14px;
+            border: 1px dashed rgba(56, 189, 248, 0.35);
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .captcha-code {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: 0.22em;
+            color: #f8fafc;
+        }
+
+        .captcha-help {
+            color: var(--muted);
+            font-size: 0.86rem;
+            text-align: right;
+        }
+
+        .button {
+            width: 100%;
+            border: none;
+            border-radius: 14px;
+            padding: 13px 16px;
+            color: white;
+            font-weight: 700;
+            font-size: 0.98rem;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            box-shadow: 0 12px 24px rgba(37, 99, 235, 0.25);
+            transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .button:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.03);
+            box-shadow: 0 16px 28px rgba(37, 99, 235, 0.3);
+        }
+
+        .error {
+            margin: 16px 0 0;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: var(--error-bg);
+            border: 1px solid var(--error-border);
+            color: var(--error-text);
+            font-size: 0.95rem;
+            min-height: 20px;
+        }
+
+        @media (max-width: 520px) {
+            .container {
+                padding: 24px;
+                border-radius: 20px;
+            }
+
+            h2 {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="eyebrow">Secure Login</div>
+        <h2>Welcome back</h2>
+        <p class="subtitle">Enter your credentials, confirm the captcha, and we’ll send a one-time code to your email address.</p>
+
+        <form method="POST" novalidate>
+            <div class="field">
+                <label for="userid">User ID</label>
+                <input id="userid" type="text" name="userid" value="{{ userid|default('') }}" placeholder="Enter your user ID" autocomplete="username">
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" type="password" name="password" placeholder="Enter your password" autocomplete="current-password">
+            </div>
+
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" type="email" name="email" value="{{ email|default('') }}" placeholder="name@example.com" autocomplete="email">
+            </div>
+
+            <div class="field">
+                <label>CAPTCHA</label>
+                <div class="captcha-box">
+                    <div class="captcha-code">{{ captcha }}</div>
+                    <div class="captcha-help">Type the code exactly as shown</div>
+                </div>
+                <input id="captcha" type="text" name="captcha" placeholder="Enter captcha" autocomplete="off">
+            </div>
+
+            <button class="button" type="submit">Generate OTP</button>
+        </form>
+
+        <p class="error">{{ message }}</p>
+    </div>
+</body>
+</html>
